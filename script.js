@@ -1,13 +1,12 @@
-const botonTema = document.getElementById('tema-btn');
-const body = document.body;
+const buttons = document.querySelectorAll('.menu button');
+const panels = document.querySelectorAll('.panel');
 
-botonTema.addEventListener('click', () => {
-    body.classList.toggle('rosa');
+buttons.forEach((btn, index) => {
+  btn.addEventListener('click', () => {
+    buttons.forEach(b => b.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('visible'));
 
-    if (body.classList.contains('rosa')) {
-        botonTema.textContent = 'Cambiar a Claro';
-    } else {
-        botonTema.textContent = 'Cambiar Tema';
-    }
+    btn.classList.add('active');
+    panels[index].classList.add('visible');
+  });
 });
-

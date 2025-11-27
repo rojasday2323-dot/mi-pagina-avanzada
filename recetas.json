@@ -1,0 +1,32 @@
+[
+  {
+    "titulo": "Chile Relleno Tradicional",
+    "ingredientes": "Chiles poblanos, queso, huevo, jitomate, aceite",
+    "archivo": "chile_relleno.html"
+  },
+  {
+    "titulo": "Enchiladas Verdes Caseras",
+    "ingredientes": "Tortillas, pollo, salsa verde, crema, queso",
+    "archivo": "enchiladas_verdes.html"
+  },
+  {
+    "titulo": "Mole Poblano Auténtico",
+    "ingredientes": "Pollo, chile ancho, chocolate, especias",
+    "archivo": "mole.html"
+  },
+  {
+    "titulo": "Pozole Rojo Mexicano",
+    "ingredientes": "Maíz pozolero, puerco, chile guajillo, orégano",
+    "archivo": "pozole.html"
+  },
+  {
+    "titulo": "Tacos al Pastor",
+    "ingredientes": "Cerdo adobado, piña, cilantro, cebolla",
+    "archivo": "tacos_pastor.html"
+  },
+  {
+    "titulo": "Tamales Tradicionales",
+    "ingredientes": "Masa, manteca, hojas de maíz, guiso",
+    "archivo": "tamales.html"
+  }
+]

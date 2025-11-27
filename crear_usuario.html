@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro Seguro | Cocina con Amor</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Registro">
+</head>
+
+<body class="inicio">
+
+  <header class="bienvenida-header">
+    <h1>Crear Cuenta</h1>
+  </header>
+
+  <main class="bienvenida-main">
+
+    <h2 class="titulo-principal">Registro</h2>
+
+    <section class="login-container">
+
+     
+      <form class="login-form" onsubmit="return registrarUsuario(event)">
+
+        <label for="nombre">Nombre completo:</label>
+        <input type="text" id="nombre" required minlength="3" placeholder="Tu nombre">
+
+        <label for="correo">Correo electrónico:</label>
+        <input type="email" id="correo" required placeholder="correo@ejemplo.com">
+
+        <label for="password">Contraseña:</label>
+        <input type="password" id="password" required minlength="8" placeholder="Mínimo 8 caracteres">
+
+        <label for="confirmar">Confirmar contraseña:</label>
+        <input type="password" id="confirmar" required placeholder="Repite tu contraseña">
+
+        <button type="submit">Crear Cuenta</button>
+      </form>
+
+      <p class="nota-segura">
+        ✔ Tu información nunca será compartida
+      </p>
+
+    </section>
+
+    <div style="text-align:center; margin-top:20px;">
+      <a href="bienvenido.html" class="btn-entrar">Volver al inicio</a>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>© 2025 Cocina con Amor</p>
+  </footer>
+
+
+  <script>
+    // --- 1. BLOCKCHAIN (Clases) ---
+    class Bloque {
+      constructor(index, timestamp, datos, hashAnterior = '') {
+        this.index = index;
+        this.timestamp = timestamp;
+        this.datos = datos; // Datos del usuario (protegidos)
+        this.hashAnterior = hashAnterior;
+        this.hash = ''; // Se calculará al agregar
+      }
+    }
+
+    class BlockchainCocina {
+      constructor() {
+        this.cadena = [this.crearBloqueGenesis()];
+      }
+
+      crearBloqueGenesis() {
+        const genesis = new Bloque(0, new Date().toISOString(), "Bloque Génesis", "0");
+        genesis.hash = "GENESIS_HASH_0000"; 
+        return genesis;
+      }
+
+      getUltimoBloque() {
+        return this.cadena[this.cadena.length - 1];
+      }
+
+      async agregarBloque(nuevoBloque) {
+        const ultimo = this.getUltimoBloque();
+        nuevoBloque.hashAnterior = ultimo.hash;
+        
+        // Calcular hash del bloque (simulado con SHA-256)
+        const str = nuevoBloque.index + nuevoBloque.timestamp + JSON.stringify(nuevoBloque.datos) + nuevoBloque.hashAnterior;
+        nuevoBloque.hash = await sha256(str);
+        
+        this.cadena.push(nuevoBloque);
+        console.log("🔗 BLOQUE AÑADIDO AL BLOCKCHAIN:", nuevoBloque);
+      }
+    }
+
+    // Instancia Global del Blockchain
+    const miBlockchain = new BlockchainCocina();
+
+
+    // --- 2. UTILIDADES CRIPTOGRÁFICAS (SHA-256) ---
+    async function sha256(texto) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(texto);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // --- 3. FIRMA DIGITAL (ECDSA) ---
+    async function generarFirmaDigital(datos) {
+      // Generar llaves
+      const keyPair = await window.crypto.subtle.generateKey(
+        { name: "ECDSA", namedCurve: "P-256" },
+        true,
+        ["sign", "verify"]
+      );
+
+      // Firmar
+      const encoder = new TextEncoder();
+      const data = encoder.encode(datos);
+      const signature = await window.crypto.subtle.sign(
+        { name: "ECDSA", hash: {name: "SHA-256"} },
+        keyPair.privateKey,
+        data
+      );
+
+      return {
+        firmaHex: Array.from(new Uint8Array(signature)).map(b => b.toString(16).padStart(2, '0')).join(''),
+        llavePublica: keyPair.publicKey
+      };
+    }
+
+    // --- 4. VALIDACIÓN DE PASSWORD ---
+    function validarPassword(pass) {
+      const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+      return regex.test(pass);
+    }
+
+    // --- 5. PROCESO DE REGISTRO PRINCIPAL ---
+    async function registrarUsuario(event) {
+      event.preventDefault();
+
+      const nombre = document.getElementById("nombre").value.trim();
+      const correo = document.getElementById("correo").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmar = document.getElementById("confirmar").value;
+
+      // A. Validaciones
+      if (password !== confirmar) {
+        alert("Las contraseñas no coinciden.");
+        return false;
+      }
+      if (!validarPassword(password)) {
+        alert("La contraseña debe tener mínimo 8 caracteres, un número, mayúscula y un símbolo.");
+        return false;
+      }
+
+      
+      const passwordHash = await sha256(password);
+
+    
+      console.log("Generando Firma Digital...");
+      const datosParaFirmar = nombre + correo + passwordHash;
+      const firmaData = await generarFirmaDigital(datosParaFirmar);
+
+      console.log("Datos firmados digitalmente.");
+      console.log("Firma ECDSA:", firmaData.firmaHex);
+
+      // D. Registro en Blockchain
+      console.log("Registrando transacción en Blockchain...");
+      const nuevoBloque = new Bloque(
+        miBlockchain.cadena.length,
+        new Date().toISOString(),
+        { 
+          usuario: nombre, 
+          email: correo, 
+          passHash: passwordHash, 
+          firma: firmaData.firmaHex 
+        }
+      );
+      
+      await miBlockchain.agregarBloque(nuevoBloque);
+
+      // E. Finalización
+      alert("Registro Exitoso.\n\n✔ Contraseña Cifrada.\n✔ Identidad Firmada Digitalmente.\n✔ Transacción en Blockchain.");
+      return true;
+    }
+  </script>
+
+</body>
+</html>

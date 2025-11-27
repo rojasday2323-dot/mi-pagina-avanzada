@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio | Cocina con Amor: Recetas del Mundo</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <meta name="description" content="Descubre el auténtico sabor de recetas internacionales tradicionales.">
+  <meta property="og:title" content="Cocina con Amor: Recetas del Mundo">
+  <meta property="og:description" content="Descubre recetas tradicionales de todo el mundo.">
+  <meta property="og:image" content="URL_DE_LA_IMAGEN.jpg">
+</head>
+
+<body class="inicio">
+  
+<header class="bienvenida-header">
+  <h1>Cocina con Amor</h1>
+
+  <section class="search-section">
+    <h3>Buscar platillo o ingrediente</h3>
+
+    <form id="searchForm" autocomplete="off" novalidate>
+      <label for="query" class="visually-hidden">Buscar</label>
+      <input id="query" name="query" type="search" placeholder="Ej. mole, pollo, chiles" maxlength="100" required>
+      <button type="submit" id="btnBuscar">Buscar</button>
+    </form>
+
+    <div id="searchMessage"></div>
+    <div id="mlSuggestion" style="margin-top:10px; color:#5C7A4D; font-weight:bold; font-style:italic;"></div>
+    <div id="searchResults" class="results"></div>
+  </section>
+</header>
+
+<main class="bienvenida-main">
+  
+  <h2 class="titulo-principal">Bienvenido a nuestra colección de recetas del mundo</h2>
+
+  <section class="intro">
+    <p>
+      Descubre el sabor auténtico con recetas tradicionales de diferentes países.
+    </p>
+
+    <figure class="imagen-bienvenida">
+      <img 
+        src="https://cdn.pixabay.com/photo/2021/09/11/16/08/middle-eastern-food-6615971_1280.jpg" 
+        alt="Platos internacionales sobre una mesa."
+      >
+    </figure>
+
+    <a href="index.html" class="btn-entrar">
+      Ir al buscador de Recetas
+    </a>
+  </section>
+
+  <section class="login-container">
+    <h2>Iniciar Sesión</h2>
+
+    <p class="login-info">
+      Este sistema utiliza principios de seguridad informática, criptografía y
+      un intercambio seguro de información para proteger tus datos.
+    </p>
+
+    <form class="login-form" onsubmit="return iniciarSesion(event)">
+      <label for="correo">Correo electrónico:</label>
+      <input type="email" id="correo" required>
+
+      <label for="password">Contraseña:</label>
+      <input type="password" id="password" required>
+
+      <button type="submit">Ingresar</button>
+    </form>
+
+    <div style="text-align:center; margin:15px 0;">
+      <p>- O -</p>
+      <button type="button" onclick="loginOAuth()" style="background:#70848c; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold;">
+        Iniciar con Google
+      </button>
+     
+
+    </div>
+
+    <p class="crear-cuenta">
+      ¿No tienes cuenta?
+      <a href="crear_usuario.html">Crear usuario nuevo</a>
+    </p>
+
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2025 Cocina con Amor</p>
+</footer>
+
+
+<script>
+
+async function sha256(text) {
+  const data = new TextEncoder().encode(text);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hash))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+sha256("MiContraseña123").then(hash => console.log("HASH generado:", hash));
+
+
+async function iniciarSesion(event) {
+  event.preventDefault();
+
+  const correo = document.getElementById("correo").value;
+  const password = document.getElementById("password").value;
+  const hash = await sha256(password);
+
+  console.log("Correo:", correo);
+  console.log("Contraseña cifrada:", hash);
+
+  alert("Inicio de sesión procesado con cifrado seguro.");
+}
+
+// --- IMPLEMENTACIÓN OAUTH (SIMULADO) ---
+function loginOAuth() {
+  const width = 500;
+  const height = 600;
+  const left = (screen.width / 2) - (width / 2);
+  const top = (screen.height / 2) - (height / 2);
+  
+  // Abrir ventana popup simulando Google
+  const ventana = window.open("", "OAuth", `width=${width},height=${height},top=${top},left=${left}`);
+  
+  ventana.document.write(`
+    <div style="font-family:sans-serif; text-align:center; padding:20px;">
+      <h2 style="color:#DB4437;">Google Accounts</h2>
+      <p>La aplicación <strong>Cocina con Amor</strong> solicita acceso a tu perfil.</p>
+      <hr>
+      <p>¿Autorizar el acceso?</p>
+      <button onclick="window.opener.postMessage('token-seguro-oauth-xyz-123', '*'); window.close();" 
+              style="background:#1a73e8; color:white; padding:10px 20px; border:none; border-radius:4px; cursor:pointer;">
+        Autorizar
+      </button>
+    </div>
+  `);
+
+  // Escuchar mensaje de respuesta (Token)
+  window.addEventListener("message", (event) => {
+    if (event.data === 'token-seguro-oauth-xyz-123') {
+      console.log("OAuth Exitoso. Token recibido:", event.data);
+      alert("Autenticación OAuth correcta.\nToken: " + event.data);
+    }
+  }, { once: true });
+}
+</script>
+
+
+<script>
+function sanitizeInput(s) {
+  return s.replace(/[\x00-\x1F\x7F]/g, "").trim();
+}
+
+const form = document.getElementById("searchForm");
+const input = document.getElementById("query");
+const msg = document.getElementById("searchMessage");
+const mlMsg = document.getElementById("mlSuggestion"); // Elemento para sugerencias ML
+const results = document.getElementById("searchResults");
+
+// --- LÓGICA DE MACHINE LEARNING (SIMULADA) ---
+const historialBusqueda = []; 
+
+function analizarPreferencias(busqueda) {
+  historialBusqueda.push(busqueda);
+  // Perfilamiento básico basado en palabras clave
+  return {
+    picante: historialBusqueda.some(t => t.includes('chile') || t.includes('salsa') || t.includes('mole')),
+    proteina: historialBusqueda.some(t => t.includes('pollo') || t.includes('carne') || t.includes('cerdo')),
+    maiz: historialBusqueda.some(t => t.includes('tortilla') || t.includes('maiz') || t.includes('tamal'))
+  };
+}
+
+function sugerirRecetaML(busqueda) {
+  const perfil = analizarPreferencias(busqueda);
+  let sugerencia = "";
+
+  // Motor de inferencia simple
+  if (perfil.picante && perfil.maiz) {
+    sugerencia = " Te gusta lo picante y el maíz. Prueba nuestras ENCHILADAS ROJAS.";
+  } else if (perfil.proteina && perfil.picante) {
+    sugerencia = " Detectamos gusto por proteína picante. El MOLE POBLANO es para ti.";
+  } else if (perfil.maiz && perfil.proteina) {
+    sugerencia = "¿Antojo de algo llenador? Prueba el POZOLE ROJO.";
+  }
+  
+  if(sugerencia) {
+    console.log("Modelo ML actualizado. Perfil detectado:", perfil);
+    mlMsg.textContent = sugerencia;
+  }
+}
+// ---------------------------------------------
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  msg.textContent = "";
+  mlMsg.textContent = "";
+  results.innerHTML = "";
+
+  let q = sanitizeInput(input.value);
+  if (!q) {
+    msg.textContent = "Escribe un platillo o ingrediente.";
+    return;
+  }
+
+  // Ejecutar ML
+  sugerirRecetaML(q.toLowerCase());
+
+  try {
+    msg.textContent = "Buscando…";
+
+    const resp = await fetch("recetas.json");
+    const recetas = await resp.json();
+
+    const filtro = q.toLowerCase();
+
+    const resultados = recetas.filter(r =>
+      r.titulo.toLowerCase().includes(filtro) ||
+      r.ingredientes.toLowerCase().includes(filtro) ||
+      r.archivo.toLowerCase().includes(filtro)
+    );
+
+    msg.textContent = `Se encontraron ${resultados.length} resultados.`;
+    
+    resultados.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "result-item";
+
+      div.innerHTML = `
+        <a href="${r.archivo}">
+          <strong>${r.titulo}</strong><br>
+          <small>${r.ingredientes}</small>
+        </a>
+      `;
+
+      results.appendChild(div);
+    });
+
+    if (resultados.length === 0) {
+      results.innerHTML = `<div class="result-item">No hay resultados.</div>`;
+    }
+
+  } catch (err) {
+    console.error(err);
+    msg.textContent = "Error de conexión al leer recetas.json.";
+  }
+});
+</script>
+
+</body>
+</html>
